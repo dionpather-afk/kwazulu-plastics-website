@@ -7,8 +7,30 @@ This GitHub repository is the single source of truth for the site.
 - **Future live domain:** https://kwazuluplastics.co.za (client's existing domain — currently a 2015 PHP site by sawebs.co.za)
 - **Delivery route:** TLC Website Delivery Blueprint, Route B (code-first): GitHub Pages preview → client approval + deposit → hosting → deploy → client sign-off → Dion's go-ahead → live.
 
-## Pages (9)
-Home · About · Products · Custom Fabrication · FAQ · Contact · Get a Quote · Privacy Policy (POPIA) · 404
+## What's in it (v2.0 — online shop)
+- **Shop** (`products.html`): 29 products in 5 ranges, search by name, size or **part number**, filter, sort.
+- **Product pages** (one per product): size picker, price per size, part number per size, specifications table,
+  quantity, Add to cart / Buy now, WhatsApp question, related products, **Spin in 3D** live model.
+- **Cart drawer** on every page, free-delivery progress, "send this cart on WhatsApp".
+- **Checkout** (3 steps): details → collect / Durban / KZN / national-on-quote → PayFast, bank transfer or WhatsApp.
+- **Order confirmation** with order number (KZP-YYMMDD-XXXX) and next steps.
+- **3D**: home-page hero of floating pipes & fittings (drag to spin) and 3D product pictures, all drawn in code
+  (`assets/js/parts3d.js`, three.js MIT — no paid models, no stock photos).
+- Floating WhatsApp button on every page. Trust pages: Terms of sale, Delivery & returns (drafts), Privacy.
+- Pages: Home · Shop · 29 product pages · Fabrication · About (incl. the client's own "Our pledge") · FAQ · Contact · Quote · Checkout · Order complete · Terms · Delivery & returns · Privacy · 404
+
+## Preview vs live
+- **Preview (GitHub Pages, now):** PayFast is *simulated* (a clearly-labelled "Preview mode" box, no money moves). Orders stay in the
+  customer's browser; WhatsApp orders open a real WhatsApp message.
+- **Live (Xneelo, phase 2 — after the client says yes):** `checkout` posts to `api/order.php`, which saves the order, builds the signed
+  PayFast form (client's own PayFast account, keys only in `config.local.php` on the server, never in Git), receives PayFast's
+  payment notification (ITN), emails the order to sales@, and gives staff an orders/delivery admin. Reuses TLC's Billionaire shop engine
+  (`dionpather-afk/chris-store`: `app/lib/payfast.php`, orders, admin).
+
+## Data to replace before going live
+`_build/catalog.py` holds the catalogue. `DEMO_PRICES = True` and `PLACEHOLDER_SKUS = True` show "demo price" / "placeholder" tags.
+Swap in the client's price list, part numbers and specs, set both to `False`, run `python3 _build/render_products.py` if products change,
+then `python3 _build/build.py`. Delivery fees and the free-delivery threshold are also demo values (`DELIVERY`, `FREE_DELIVERY_OVER`).
 
 ## Look & feel
 Navy `#002e68` taken from the client's existing logo, PVC blue `#1689d8`, clean white/grey. Font: Inter (self-hosted, SIL OFL).
@@ -35,7 +57,13 @@ Product descriptions are short plain explanations of each product type — no si
 | Business hours | Not shown — ask client |
 | Twitter/X | Left off (account not checked); Facebook link kept — confirm it's still active |
 | Fax numbers | Only 086 236 2676 shown; old site also listed 031 306 8770 — confirm which are still used |
-| Product photos / gallery | Old photos are tiny (167×100 px). Ask client for photos of stock, shop and fabrication work |
+| Product photos / gallery | Old photos are tiny (167×100 px). 3D pictures used for now; real photos can be added later |
+| **Price list, part numbers, specs** | Their website has none (checked 7 Dec 2026). Ask for a stock/price export (Excel) |
+| **Delivery fees** | Demo: collect free, Durban R350, KZN R650, national on quote, free Durban over R5 000 |
+| **PayFast account** | Client's own merchant account (merchant ID, key, passphrase) — phase 2 |
+| **Bank details for EFT** | From the client — phase 2 |
+| **VAT status** | Are prices VAT-inclusive? Are they VAT registered? |
+| Terms / Delivery & returns pages | Drafts by TLC — client to approve |
 | Certifications / brands stocked | None listed — add if client provides |
 
 ## How to edit / build
@@ -44,7 +72,7 @@ All pages are generated from `_build/build.py` (business details and product lis
 python3 _build/build.py          # preview build (noindex) into the repo root → GitHub Pages
 python3 _build/build.py --live   # live build into _dist/ (indexable, sitemap, .htaccess)
 ```
-Styles: `assets/css/style.css` · Behaviour: `assets/js/main.js` · Images: `assets/img/`
+Styles: `assets/css/style.css` · Behaviour: `assets/js/main.js`, `assets/js/shop.js` · 3D: `assets/js/parts3d.js`, `hero3d.js`, `viewer3d.js` · Shop pages: `_build/shop_pages.py` · Catalogue: `_build/catalog.py`
 Bump `ASSET_V` in `build.py` on every release so browsers fetch the new CSS/JS.
 
 ## Forms
@@ -66,3 +94,5 @@ On the live server: keep a zip backup of the current live files before every dep
 | Version | Date | Notes |
 |---|---|---|
 | v1.0-preview | 7 Dec 2026 | First mock-up on GitHub Pages |
+| v1.1-preview | 7 Dec 2026 | WhatsApp order form |
+| v2.0-preview | 7 Dec 2026 | Full online shop: catalogue with sizes, part numbers & specs, cart, checkout (PayFast simulated), delivery options, order confirmation, 3D hero + 3D product pictures and live 3D viewer |

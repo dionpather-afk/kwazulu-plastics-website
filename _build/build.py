@@ -8,11 +8,13 @@ All business content lives in this file. Edit here, rebuild, commit.
 """
 import json, os, shutil, sys, html
 from datetime import date
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from catalog import PRODUCTS, CATEGORIES, DELIVERY, FREE_DELIVERY_OVER, DEMO_PRICES, PLACEHOLDER_SKUS
 
 LIVE = '--live' in sys.argv
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, '_dist') if LIVE else ROOT
-ASSET_V = '110'               # bump on every release (cache-busting)
+ASSET_V = '200'               # bump on every release (cache-busting)
 DOMAIN = 'https://kwazuluplastics.co.za'
 TODAY = date.today().isoformat()
 
@@ -42,6 +44,13 @@ def ic(path, fill=False):
     return f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{path}</svg>'
 
 I = {
+ 'cart': ic('<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21 7H6"/>'),
+ 'search': ic('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),
+ 'truck': ic('<path d="M1 4h13v12H1zM14 8h4l4 4v4h-8z"/><circle cx="5.5" cy="18.5" r="2"/><circle cx="17.5" cy="18.5" r="2"/>'),
+ 'shield': ic('<path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/>'),
+ 'store': ic('<path d="M3 9 5 3h14l2 6M3 9h18v12H3zM9 21v-6h6v6"/>'),
+ 'cube': ic('<path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/>'),
+ 'close': ic('<path d="M6 6l12 12M18 6 6 18"/>'),
  'phone': ic('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>'),
  'wa': ic('<path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3 2.4 1 2.9.8 3.4.7.5-.1 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 1 1 12 21.8zm0-21.6A11.8 11.8 0 0 0 1.9 17.9L.2 24l6.3-1.6A11.8 11.8 0 1 0 12 .2z"/>', True),
  'mail': ic('<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>'),
@@ -117,12 +126,16 @@ FAQ = [
  ('Do you make custom PVC items?', 'Yes. We fabricate custom items from PVC. Send us a sketch or measurements and we will quote.'),
  ('Which industries do you supply?', 'We supply the building, civil construction, chemical, air-conditioning and agricultural industries.'),
  ('Are your products local or imported?', 'We sell both locally made and imported products.'),
+ ('Can I buy online?', 'Yes. Choose your products and sizes in our online shop, then check out. You can pay by card or Instant EFT through PayFast, by bank transfer, or send the order to us on WhatsApp.'),
+ ('Do you deliver?', 'You can collect from our Umbilo store, or we deliver in Durban and KwaZulu-Natal. For the rest of South Africa we confirm the courier cost before you pay. See our delivery & returns page.'),
+ ('Can I search by part number?', 'Yes. Type a part number or a size (for example 110 mm) into the search box in our shop.'),
  ('How do I get a price?', f"Use the quote form on this website, WhatsApp us on {BIZ['wa_display']}, call {BIZ['tel']} or email {BIZ['email_sales']}."),
  ('How long has KwaZulu Plastics been trading?', 'KwaZulu Plastics was founded in 2002. Our founder, Mr Jay Shamprasadh, has more than 40 years of experience in the plastics industry.'),
 ]
 
-NAV = [('index.html', 'Home'), ('about.html', 'About'), ('products.html', 'Products'),
-       ('fabrication.html', 'Fabrication'), ('faq.html', 'FAQ'), ('contact.html', 'Contact')]
+NAV = [('index.html', 'Home'), ('products.html', 'Shop'), ('fabrication.html', 'Fabrication'),
+       ('about.html', 'About'), ('faq.html', 'FAQ'), ('contact.html', 'Contact')]
+BANK = None   # e.g. {'bank': 'FNB', 'holder': 'KwaZulu Plastics', 'acc': '...', 'branch': '...'} — from the client, live only
 ALL_ITEMS = [n for c in CATS for n, _ in c[4]] + ['Custom PVC fabrication']
 
 # ---------------------------------------------------------------- layout
@@ -144,18 +157,17 @@ def ld_business():
       "areaServed": "KwaZulu-Natal", "sameAs": [BIZ['facebook']],
     }
 
-def page(slug, title, desc, body, ld=None, hero_preload=False):
+def page(slug, title, desc, body, ld=None, hero_preload=False, extra_js=''):
     url = DOMAIN + '/' + ('' if slug == 'index.html' else slug)
     robots = 'index,follow' if LIVE else 'noindex,nofollow'
     navlinks = ''.join(f'<li><a href="{h}"{" aria-current=\"page\"" if h == slug else ""}>{n}</a></li>' for h, n in NAV)
-    navlinks += f'<li><a href="quote.html"{" aria-current=\"page\"" if slug == "quote.html" else ""}>Quote</a></li>'
-    navlinks += f'<li><a class="btn" href="order.html"{" aria-current=\"page\"" if slug == "order.html" else ""}>Order now <span class="order-count" data-order-count hidden>0</span></a></li>'
+    navlinks += f'<li><a class="btn" href="products.html">Shop now</a></li>'
     lds = [ld_business()] + (ld or [])
     ld_html = ''.join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in lds)
     csp = ("default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; "
            "frame-src https://maps.google.com https://www.google.com; connect-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'")
     return f'''<!DOCTYPE html>
-<html lang="en-ZA">
+<html lang="en-ZA" data-mode="{'live' if LIVE else 'preview'}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -192,6 +204,7 @@ def page(slug, title, desc, body, ld=None, hero_preload=False):
   <a class="brand" href="index.html" aria-label="KwaZulu Plastics home"><picture><source type="image/webp" srcset="assets/img/kzp-logo-navy.webp"><img src="assets/img/kzp-logo-navy.png" alt="KwaZulu Plastics" width="752" height="105"></picture></a>
   <button class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span></span></button>
   <ul class="nav-links" id="nav-links">{navlinks}</ul>
+  <button class="cart-btn" type="button" data-cart-open aria-label="Open cart">{I['cart']}<span class="cart-count" data-cart-count hidden>0</span></button>
  </nav>
 </header>
 <main id="main">
@@ -204,8 +217,8 @@ def page(slug, title, desc, body, ld=None, hero_preload=False):
     <a class="brand" href="index.html" aria-label="KwaZulu Plastics home"><picture><source type="image/webp" srcset="assets/img/kzp-logo-white.webp"><img src="assets/img/kzp-logo-white.png" alt="KwaZulu Plastics" width="752" height="105" loading="lazy"></picture></a>
     <p>Family-run plastics supplier and fabricator in Durban since 2002. Pipes, fittings, valves, tanks and custom PVC work.</p>
    </div>
-   <div><h4>Pages</h4><ul>{''.join(f'<li><a href="{h}">{n}</a></li>' for h, n in NAV)}<li><a href="order.html">Order now</a></li><li><a href="quote.html">Get a Quote</a></li></ul></div>
-   <div><h4>Products</h4><ul>{''.join(f'<li><a href="products.html#{c[0]}">{c[1]}</a></li>' for c in CATS)}<li><a href="fabrication.html">Custom PVC fabrication</a></li></ul></div>
+   <div><h4>Pages</h4><ul>{''.join(f'<li><a href="{h}">{n}</a></li>' for h, n in NAV)}<li><a href="quote.html">Get a Quote</a></li><li><a href="checkout.html">Checkout</a></li></ul></div>
+   <div><h4>Shop</h4><ul>{''.join(f'<li><a href="products.html?cat={c[0]}">{c[1]}</a></li>' for c in CATS)}<li><a href="fabrication.html">Custom PVC fabrication</a></li></ul></div>
    <div><h4>Contact</h4><ul>
     <li>{e(BIZ['street'])}<br>{e(BIZ['suburb'])}, Durban, {BIZ['code']}</li>
     <li><a href="tel:{BIZ['tel_link']}">Tel {BIZ['tel']}</a></li>
@@ -214,12 +227,21 @@ def page(slug, title, desc, body, ld=None, hero_preload=False):
     <li><a href="{BIZ['facebook']}" target="_blank" rel="noopener">Facebook</a></li>
    </ul></div>
   </div>
-  <div class="legal"><span>&copy; <span id="year">{date.today().year}</span> KwaZulu Plastics. All rights reserved.</span><span><a href="privacy.html">Privacy policy</a> · Website by <a href="https://talentlearnconsult.com" target="_blank" rel="noopener">Talent Learn Consult</a></span></div>
+  <div class="legal"><span>&copy; <span id="year">{date.today().year}</span> KwaZulu Plastics. All rights reserved.</span><span><a href="terms.html">Terms of sale</a> · <a href="delivery-returns.html">Delivery &amp; returns</a> · <a href="privacy.html">Privacy</a> · Website by <a href="https://talentlearnconsult.com" target="_blank" rel="noopener">Talent Learn Consult</a></span></div>
  </div>
 </footer>
 <a class="wa-float" href="{wa_link('Hi KwaZulu Plastics, I would like to place an order.')}" target="_blank" rel="noopener" aria-label="Order or chat with KwaZulu Plastics on WhatsApp">{I['wa']}<span class="wa-label">Order on WhatsApp</span></a>
+{'<div class="demo-ribbon" role="note">Website preview by TLC — demo prices &amp; part numbers</div>' if not LIVE and (DEMO_PRICES or PLACEHOLDER_SKUS) else ''}
 <div class="toast" role="status" aria-live="polite" hidden></div>
+<div class="drawer-bg" data-cart-close hidden></div>
+<aside class="drawer" id="cart" aria-label="Your cart" aria-hidden="true">
+ <div class="drawer-head"><h2>Your cart</h2><button type="button" class="icon-btn" data-cart-close aria-label="Close cart">{I['close']}</button></div>
+ <div class="drawer-body" data-cart-lines></div>
+ <div class="drawer-foot" data-cart-foot></div>
+</aside>
 <script src="assets/js/main.js?v={ASSET_V}" defer></script>
+<script src="assets/js/shop.js?v={ASSET_V}" defer></script>
+{extra_js}
 </body>
 </html>
 '''
@@ -279,22 +301,22 @@ HERO_ART = '''<svg viewBox="0 0 520 420" role="img" aria-label="Illustration of 
 
 # ---------------------------------------------------------------- pages
 def home():
-    cats = ''.join(f'''<a class="card hover reveal" href="products.html#{cid}"><div class="icon">{I[icon]}</div><h3>{e(name)}</h3><p>{e(blurb)}</p><span class="more">View range →</span></a>'''
+    cats = ''.join(f'''<a class="card hover reveal" href="products.html?cat={cid}"><div class="icon">{I[icon]}</div><h3>{e(name)}</h3><p>{e(blurb)}</p><span class="more">Shop this range →</span></a>'''
                    for cid, name, icon, blurb, _ in CATS)
     cats += f'''<a class="card hover reveal" href="fabrication.html"><div class="icon">{I['tools']}</div><h3>Custom PVC fabrication</h3><p>Made-to-order items fabricated from PVC to your measurements.</p><span class="more">Find out more →</span></a>'''
     inds = ''.join(f'<li>{I[i]}{n}</li>' for i, n in INDUSTRIES)
     body = f'''<section class="hero"><div class="wrap">
  <div>
   <p class="eyebrow">Durban · Since 2002</p>
-  <h1>Plastic pipes, fittings &amp; valves — from people who know them</h1>
-  <p class="lead">A family-run supplier and fabricator in Umbilo, Durban. Locally made and imported products for building, civil, chemical, air-conditioning and agricultural work.</p>
-  <ul class="hero-badges"><li>40+ years' experience</li><li>Local &amp; imported stock</li><li>Custom PVC fabrication</li></ul>
+  <h1>Plastic pipes, fittings &amp; valves. <span class="grad">Now online.</span></h1>
+  <p class="lead">Durban's family-run plastics supplier since 2002. Order online, pay securely with PayFast, and collect in Umbilo or get it delivered.</p>
+  <ul class="hero-badges"><li>40+ years' experience</li><li>Secure online payment</li><li>Collect or delivery</li></ul>
   <div class="btn-row">
-   <a class="btn btn-primary" href="order.html">Place an order {I['arrow']}</a>
-   <a class="btn btn-ghost" href="products.html">See our products</a>
+   <a class="btn btn-primary btn-lg" href="products.html">Shop online {I['arrow']}</a>
+   <a class="btn btn-ghost btn-lg" href="{wa_link('Hi KwaZulu Plastics, I would like to place an order.')}" target="_blank" rel="noopener">{I['wa']} Order on WhatsApp</a>
   </div>
  </div>
- <div class="hero-art">{HERO_ART}</div>
+ <div class="hero-art" data-hero3d><div class="hero-fallback">{HERO_ART}</div><p class="hero-hint" hidden>Drag to spin</p></div>
 </div></section>
 
 <div class="strip"><div class="wrap">
@@ -304,8 +326,21 @@ def home():
  <a href="{MAP_LINK}" target="_blank" rel="noopener"><span class="ic">{I['pin']}</span><div><b>Visit</b><span>Umbilo, Durban</span></div></a>
 </div></div>
 
+<section class="trust"><div class="wrap trust-row">
+ <div>{I['shield']}<b>Secure payment</b><span>Card &amp; Instant EFT via PayFast</span></div>
+ <div>{I['store']}<b>Collect in Umbilo</b><span>Free, ready when we WhatsApp you</span></div>
+ <div>{I['truck']}<b>Delivery</b><span>Durban, KZN &amp; nationwide on quote</span></div>
+ <div>{I['award']}<b>40+ years</b><span>Experience you can ask</span></div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+ <div class="section-head"><p class="eyebrow">Popular right now</p><h2>Best sellers</h2><p>Add to your cart in a tap, or choose a size.</p></div>
+ <div class="pgrid">{''.join(card(p) for p in PRODUCTS if p.get('featured'))[:100000]}</div>
+ <p class="center" style="margin-top:2rem"><a class="btn btn-navy btn-lg" href="products.html">See all products {I['arrow']}</a></p>
+</div></section>
+
 <section><div class="wrap">
- <div class="section-head"><p class="eyebrow">What we supply</p><h2>Our product range</h2><p>From a single fitting to a full site order. Choose a range to see what's in it, then ask us for a price.</p></div>
+ <div class="section-head"><p class="eyebrow">What we supply</p><h2>Shop by range</h2><p>From a single fitting to a full site order. Choose a range to see what's in it, then ask us for a price.</p></div>
  <div class="grid g3">{cats}</div>
 </div></section>
 
@@ -334,8 +369,9 @@ def home():
  <ul class="chips reveal">{inds}</ul>
 </div></section>
 {CTA}'''
-    return page('index.html', 'KwaZulu Plastics | PVC Pipes, Fittings & Valves in Durban',
-        'Family-run plastics supplier in Umbilo, Durban since 2002. PVC, HDPE & LDPE pipes and fittings, valves, tanks, rainwater goods, drainage, borehole casings and custom PVC fabrication.', body)
+    return page('index.html', 'KwaZulu Plastics | Buy PVC Pipes, Fittings & Valves Online, Durban',
+        'Family-run plastics supplier in Umbilo, Durban since 2002. Shop PVC, HDPE & LDPE pipes and fittings, valves, tanks, rainwater goods, drainage and borehole casings online. Collect or delivery.', body,
+        extra_js=f'<script type="module" src="assets/js/hero3d.js?v={ASSET_V}"></script>')
 
 def about():
     body = page_hero('About', 'About KwaZulu Plastics', 'A family-run plastics supplier and fabricator in Durban since 2002.') + f'''
@@ -355,6 +391,10 @@ def about():
  </div>
 </div></section>
 <section class="alt"><div class="wrap">
+ <div class="section-head"><p class="eyebrow">In our own words</p><h2>Our pledge to our customers</h2></div>
+ <ul class="pledge reveal">{''.join(f'<li>{x}</li>' for x in ['The will to succeed', 'Customer and employee focus', 'Innovation and creativity', 'Open communications', 'Teamwork', 'Service excellence', 'Courtesy and a friendlier service', 'Customer loyalty', 'Pride in what we do', 'Ownership, involvement, improvement', 'Service recovery', 'Follow-up', 'Anticipation', 'Interpersonal skills', 'Values towards customers and employees'])}</ul>
+</div></section>
+<section><div class="wrap">
  <div class="section-head"><p class="eyebrow">Industries</p><h2>Who we work with</h2><p>Contractors, plumbers, farmers, engineers and businesses in these industries:</p></div>
  <ul class="chips reveal" style="justify-content:flex-start">{''.join(f'<li>{I[i]}{n}</li>' for i, n in INDUSTRIES)}</ul>
 </div></section>
@@ -362,25 +402,6 @@ def about():
     return page('about.html', 'About Us | KwaZulu Plastics, Durban',
         'KwaZulu Plastics was founded in 2002 by Jay Shamprasadh, who has 40+ years in the plastics industry. Family-run plastics supplier and fabricator in Umbilo, Durban.',
         body, [crumbs_ld('About', 'about.html')])
-
-def products():
-    nav = ''.join(f'<a href="#{c[0]}">{e(c[1])}</a>' for c in CATS) + '<a href="fabrication.html">Custom fabrication</a>'
-    secs = ''
-    for cid, name, icon, blurb, items in CATS:
-        cards = ''.join(f'''<div class="item"><h3>{e(n)}</h3><p>{e(d)}</p><div class="item-actions"><button type="button" class="btn btn-primary btn-sm" data-add="{e(n)}">+ Add to order</button><a href="quote.html?item={e(n.replace(' ', '+').replace('&', '%26'))}">Ask for a price</a></div></div>''' for n, d in items)
-        secs += f'''<div class="cat reveal" id="{cid}"><div class="cat-head"><div class="icon">{I[icon]}</div><div><h2>{e(name)}</h2><p>{e(blurb)}</p></div></div><div class="items">{cards}</div></div>'''
-    ld = {"@context": "https://schema.org", "@type": "ItemList", "name": "KwaZulu Plastics product ranges",
-          "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": c[1], "url": f"{DOMAIN}/products.html#{c[0]}"} for i, c in enumerate(CATS)]}
-    body = page_hero('Products', 'Our products', 'Pipes, fittings, valves, tanks and more. Not sure what you need? Send us your list or a photo and we\'ll help.') + f'''
-<section class="alt"><div class="wrap">
- <nav class="cat-nav" aria-label="Product ranges">{nav}</nav>
- {secs}
- <p class="form-note">Sizes and stock change often, so please ask us for current availability and prices.</p>
-</div></section>
-{CTA}'''
-    return page('products.html', 'Products | PVC, HDPE & LDPE Pipes and Fittings | KwaZulu Plastics',
-        'PVC pipes and solvent cement fittings, BSP threaded fittings, valves, HDPE and LDPE pipe, compression fittings, rainwater goods, stormwater and sub-soil drainage, cable ducting, borehole casings and copper fittings in Durban.',
-        body, [crumbs_ld('Products', 'products.html'), ld])
 
 def fabrication():
     body = page_hero('Fabrication', 'Custom PVC fabrication', 'When a standard fitting won\'t do, we can make it from PVC.') + f'''
@@ -456,49 +477,7 @@ def contact():
         f"Contact KwaZulu Plastics, 81 Sphiwe Zuma Avenue, Umbilo, Durban. Call {BIZ['tel']}, WhatsApp {BIZ['wa_display']} or email {BIZ['email_sales']}.",
         body, [crumbs_ld('Contact', 'contact.html')])
 
-def order():
-    opts = ''.join(f'<option value="{e(n)}"></option>' for n in ALL_ITEMS)
-    body = page_hero('Order now', 'Order form', 'Build your order line by line, then send it to us on WhatsApp in one tap. We confirm stock, price and delivery before anything is final.') + f'''
-<section class="alt"><div class="wrap">
- <form class="card order-form reveal" id="order-form" novalidate>
-  <h2>1. Your order</h2>
-  <p class="form-note">Choose a product from the list or type your own. Add sizes (e.g. 110mm, 15mm, 90° bend) so we quote the right item. You can also <a href="products.html">add items from our products page</a>.</p>
-  <datalist id="product-list">{opts}</datalist>
-  <div class="order-lines" id="order-lines" aria-live="polite"></div>
-  <p class="field-error" id="lines-error">Please add at least one product with a quantity.</p>
-  <div class="form-actions" style="margin-top:.8rem">
-   <button type="button" class="btn btn-outline" id="add-line">+ Add another item</button>
-   <button type="button" class="btn btn-link" id="clear-order">Clear order</button>
-  </div>
-
-  <h2 style="margin-top:2.2rem">2. Your details</h2>
-  <div class="form">
-   <div class="row">
-    <div><label for="o-name">Name <span class="req">*</span></label><input id="o-name" autocomplete="name" required><p class="field-error">Please enter your name.</p></div>
-    <div><label for="o-company">Company</label><input id="o-company" autocomplete="organization"></div>
-   </div>
-   <div class="row">
-    <div><label for="o-phone">Phone <span class="req">*</span></label><input id="o-phone" type="tel" autocomplete="tel" required><p class="field-error">Please enter a valid phone number.</p></div>
-    <div><label for="o-email">Email</label><input id="o-email" type="email" autocomplete="email"><p class="field-error">Please check your email address.</p></div>
-   </div>
-   <div class="row">
-    <div><label for="o-method">Collection or delivery</label><select id="o-method"><option>Collect from Umbilo</option><option>Delivery — please quote</option></select></div>
-    <div><label for="o-area">Delivery address / area</label><input id="o-area" autocomplete="street-address"></div>
-   </div>
-   <div><label for="o-notes">Notes</label><textarea id="o-notes" style="min-height:90px" placeholder="Anything else we should know, e.g. needed by Friday"></textarea></div>
-  </div>
-
-  <div class="order-summary" id="order-summary" hidden></div>
-  <div class="form-actions" style="margin-top:1.2rem">
-   <button type="button" class="btn btn-wa" id="send-wa">{I['wa']} Send order on WhatsApp</button>
-   <button type="button" class="btn btn-navy" id="send-email">{I['mail']} Send by email</button>
-  </div>
-  <p class="form-note" style="margin-top:1rem">Sending opens WhatsApp (or your email app) with your order filled in — you just press send. Prices and stock are confirmed by our sales team before your order is final. This website doesn't store your details; your order list is kept only in your own browser until you send or clear it. See our <a href="privacy.html">privacy policy</a>.</p>
- </form>
-</div></section>'''
-    return page('order.html', 'Order Form | KwaZulu Plastics, Durban',
-        'Order PVC, HDPE and LDPE pipes and fittings, valves, rainwater goods, drainage and borehole products from KwaZulu Plastics, Durban. Build your order and send it on WhatsApp.',
-        body, [crumbs_ld('Order now', 'order.html')])
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'shop_pages.py')).read(), 'shop_pages.py', 'exec'))
 
 def quote():
     opts = ''.join(f'<option>{e(c[1])}</option>' for c in CATS) + '<option>Custom PVC fabrication</option><option>Not sure — please advise</option>'
@@ -560,7 +539,7 @@ def notfound():
 
 # ---------------------------------------------------------------- write
 PAGES = {'index.html': home, 'about.html': about, 'products.html': products, 'fabrication.html': fabrication,
-         'faq.html': faq, 'contact.html': contact, 'quote.html': quote, 'order.html': order, 'privacy.html': privacy, '404.html': notfound}
+         'faq.html': faq, 'contact.html': contact, 'quote.html': quote, 'privacy.html': privacy, '404.html': notfound}
 
 def main():
     import hashlib, base64, re
@@ -569,7 +548,13 @@ def main():
         os.makedirs(OUT)
         shutil.copytree(os.path.join(ROOT, 'assets'), os.path.join(OUT, 'assets'))
         shutil.copy(os.path.join(ROOT, '_build', 'htaccess.live'), os.path.join(OUT, '.htaccess'))
-    for slug, fn in PAGES.items():
+    allpages = dict(PAGES); allpages.update(PAGES_EXTRA)
+    for pr in PRODUCTS: allpages[pr['slug'] + '.html'] = (lambda pr=pr: product_page(pr))
+    os.makedirs(os.path.join(OUT, 'assets', 'data'), exist_ok=True)
+    with open(os.path.join(OUT, 'assets', 'data', 'products.json'), 'w') as f: json.dump(products_json(), f, ensure_ascii=False)
+    with open(os.path.join(OUT, 'order.html'), 'w') as f:
+        f.write('<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=checkout.html"><title>Checkout</title><a href="checkout.html">Go to checkout</a>')
+    for slug, fn in allpages.items():
         out = fn()
         if not LIVE and slug == '404.html':
             # GitHub Pages serves 404.html from any path: use absolute asset paths there
@@ -580,10 +565,10 @@ def main():
     robots = (f"User-agent: *\nAllow: /\nSitemap: {DOMAIN}/sitemap.xml\n" if LIVE else "User-agent: *\nDisallow: /\n")
     with open(os.path.join(OUT, 'robots.txt'), 'w') as f: f.write(robots)
     if LIVE:
-        urls = ''.join(f'<url><loc>{DOMAIN}/{"" if s == "index.html" else s}</loc><lastmod>{TODAY}</lastmod></url>' for s in PAGES if s != '404.html')
+        urls = ''.join(f'<url><loc>{DOMAIN}/{"" if s == "index.html" else s}</loc><lastmod>{TODAY}</lastmod></url>' for s in list(PAGES) + ['terms.html', 'delivery-returns.html'] + [p['slug'] + '.html' for p in PRODUCTS] if s != '404.html')
         with open(os.path.join(OUT, 'sitemap.xml'), 'w') as f:
             f.write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
-    print('Built', len(PAGES), 'pages ->', OUT, '(LIVE)' if LIVE else '(preview)')
+    print('Built', len(allpages), 'pages ->', OUT, '(LIVE)' if LIVE else '(preview)')
 
 if __name__ == '__main__':
     main()

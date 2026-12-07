@@ -1,0 +1,30 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent}canvas{display:block}</style></head>
+<body><script type="module">
+import { THREE, buildPart } from '../../assets/js/parts3d.js';
+import { RoomEnvironment } from '../../assets/js/vendor/RoomEnvironment.js';
+const W = 1400, H = 1100;
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+const pmrem = new THREE.PMREMGenerator(renderer);
+const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+window.renderPart = (type, opts, view) => {
+  const scene = new THREE.Scene(); scene.environment = env;
+  const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(4, 8, 6); key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8 }); key.shadow.radius = 6; scene.add(key);
+  scene.add(new THREE.HemisphereLight(0xdfefff, 0x334455, 0.6));
+  const part = buildPart(type, opts || {});
+  const v = view || {}; part.rotation.set(v.rx ?? 0.35, v.ry ?? -0.6, v.rz ?? 0.1);
+  scene.add(part);
+  const box = new THREE.Box3().setFromObject(part), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.22 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = box.min.y - 0.01; ground.receiveShadow = true; scene.add(ground);
+  const cam = new THREE.PerspectiveCamera(30, W / H, 0.1, 200);
+  const rad = size.length() / 2, dist = rad / Math.sin(THREE.MathUtils.degToRad(15)) * (v.zoom ?? 1.0);
+  cam.position.set(c.x, c.y + dist * 0.28, c.z + dist); cam.lookAt(c);
+  renderer.render(scene, cam);
+  return renderer.domElement.toDataURL('image/png');
+};
+window.ready = true;
+</script></body></html>
