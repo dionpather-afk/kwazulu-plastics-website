@@ -59,7 +59,7 @@ then `python3 _build/build.py`. Delivery fees and the free-delivery threshold ar
 
 ## Look & feel
 Navy `#002e68` taken from the client's existing logo, PVC blue `#1689d8`, clean white/grey. Font: Inter (self-hosted, SIL OFL).
-Logo: the client's own logo, cleaned up with a transparent background (navy and white versions).
+Logo (v2.2 proposal, Dion chose concept 3): KwaZulu-Natal map with a water drop and a dot on Durban, plus an Inter wordmark. Map traced from public district boundary data (click_that_hood south-africa.geojson). Source files: `_build/logo/`. Old logo kept in `assets/img/old-logo/` for rollback. **Client must approve the new logo before go-live.**
 Hero picture: a drawn (SVG) illustration of pipes and fittings — no stock photos.
 
 ## Content sources
@@ -120,5 +120,6 @@ On the live server: keep a zip backup of the current live files before every dep
 |---|---|---|
 | v1.0-preview | 7 Dec 2026 | First mock-up on GitHub Pages |
 | v1.1-preview | 7 Dec 2026 | WhatsApp order form |
+| v2.2-preview | 7 Dec 2026 | New logo (KZN map + water drop), favicon, share image |
 | v2.1-preview | 7 Dec 2026 | Indicative SA market prices (researched), studio-style 3D catalogue pictures |
 | v2.0-preview | 7 Dec 2026 | Full online shop: catalogue with sizes, part numbers & specs, cart, checkout (PayFast simulated), delivery options, order confirmation, 3D hero + 3D product pictures and live 3D viewer |

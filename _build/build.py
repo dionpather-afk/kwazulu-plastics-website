@@ -14,7 +14,7 @@ from catalog import PRODUCTS, CATEGORIES, DELIVERY, FREE_DELIVERY_OVER, DEMO_PRI
 LIVE = '--live' in sys.argv
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, '_dist') if LIVE else ROOT
-ASSET_V = '210'               # bump on every release (cache-busting)
+ASSET_V = '220'               # bump on every release (cache-busting)
 DOMAIN = 'https://kwazuluplastics.co.za'
 TODAY = date.today().isoformat()
 
@@ -201,7 +201,7 @@ def page(slug, title, desc, body, ld=None, hero_preload=False, extra_js=''):
 </div></div>
 <header class="site-header">
  <nav class="wrap nav" aria-label="Main">
-  <a class="brand" href="index.html" aria-label="KwaZulu Plastics home"><picture><source type="image/webp" srcset="assets/img/kzp-logo-navy.webp"><img src="assets/img/kzp-logo-navy.png" alt="KwaZulu Plastics" width="752" height="105"></picture></a>
+  <a class="brand" href="index.html" aria-label="KwaZulu Plastics home"><picture><source type="image/webp" srcset="assets/img/kzp-logo-navy.webp"><img src="assets/img/kzp-logo-navy.png" alt="KwaZulu Plastics" width="530" height="180"></picture></a>
   <button class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span></span></button>
   <ul class="nav-links" id="nav-links">{navlinks}</ul>
   <button class="cart-btn" type="button" data-cart-open aria-label="Open cart">{I['cart']}<span class="cart-count" data-cart-count hidden>0</span></button>
@@ -214,7 +214,7 @@ def page(slug, title, desc, body, ld=None, hero_preload=False, extra_js=''):
  <div class="wrap">
   <div class="cols">
    <div>
-    <a class="brand" href="index.html" aria-label="KwaZulu Plastics home"><picture><source type="image/webp" srcset="assets/img/kzp-logo-white.webp"><img src="assets/img/kzp-logo-white.png" alt="KwaZulu Plastics" width="752" height="105" loading="lazy"></picture></a>
+    <a class="brand" href="index.html" aria-label="KwaZulu Plastics home"><picture><source type="image/webp" srcset="assets/img/kzp-logo-white.webp"><img src="assets/img/kzp-logo-white.png" alt="KwaZulu Plastics" width="530" height="180" loading="lazy"></picture></a>
     <p>Family-run plastics supplier and fabricator in Durban since 2002. Pipes, fittings, valves, tanks and custom PVC work.</p>
    </div>
    <div><h4>Pages</h4><ul>{''.join(f'<li><a href="{h}">{n}</a></li>' for h, n in NAV)}<li><a href="quote.html">Get a Quote</a></li><li><a href="checkout.html">Checkout</a></li></ul></div>
@@ -260,7 +260,7 @@ def crumbs_ld(name, slug):
 
 CTA = f'''<section><div class="wrap"><div class="cta reveal">
  <div><h2>Need pipes, fittings or a custom part?</h2><p>Send us your list and we'll come back to you with a price. WhatsApp is quickest.</p></div>
- <div class="btn-row"><a class="btn btn-wa" href="{wa_link('Hi KwaZulu Plastics, I would like a quote.')}" target="_blank" rel="noopener">{I['wa']} WhatsApp us</a><a class="btn btn-ghost" href="order.html">Order form</a></div>
+ <div class="btn-row"><a class="btn btn-wa" href="{wa_link('Hi KwaZulu Plastics, I would like a quote.')}" target="_blank" rel="noopener">{I['wa']} WhatsApp us</a><a class="btn btn-ghost" href="products.html">Shop online</a></div>
 </div></div></section>'''
 
 HERO_ART = '''<svg viewBox="0 0 520 420" role="img" aria-label="Illustration of PVC pipes and fittings">

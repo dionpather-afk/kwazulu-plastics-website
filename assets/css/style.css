@@ -465,3 +465,10 @@ table.spec{width:100%;border-collapse:collapse;font-size:.95rem}
 .stage{background:#f2f5f9}
 .stage img{object-fit:cover;animation:none}
 .cline img,.sline img{object-fit:cover;background:#f2f5f9}
+/* v2.2 new KZN-map logo */
+.brand img{height:54px;width:auto}
+.site-footer .brand img{height:64px}
+@media (max-width:1180px) and (min-width:901px){.brand img{height:46px}}
+@media (max-width:640px){.brand img{height:44px}}
+@media (max-width:900px){.cart-btn{margin-left:auto}}
+@media (max-width:640px){.demo-ribbon{position:static;display:block;border-radius:0;text-align:center;padding:.6rem 1rem 5.5rem}}
