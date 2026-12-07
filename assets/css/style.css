@@ -242,3 +242,35 @@ textarea{min-height:140px;resize:vertical}
   .strip a{border-right:0;border-bottom:1px solid var(--line)}
   .btn-row .btn{flex:1 1 100%;justify-content:center}
 }
+
+/* ---- Order form (v1.1) ---- */
+.btn-sm{padding:.55rem .9rem;font-size:.9rem;border-radius:8px}
+.btn-link{background:none;border:0;color:var(--muted);text-decoration:underline;padding:.85rem .5rem}
+.btn-link:hover{color:#c0392b;transform:none}
+.item-actions{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center}
+.item-actions .added{background:var(--wa)}
+.order-count{display:inline-grid;place-items:center;min-width:1.4em;height:1.4em;padding:0 .35em;border-radius:999px;background:#fff;color:var(--blue-2);font-size:.8rem;font-weight:700;margin-left:.25rem}
+.order-count[hidden]{display:none}
+.order-form{max-width:900px;margin:0 auto;padding:2rem}
+.order-form h2{font-size:1.4rem}
+.order-lines{display:grid;gap:.7rem}
+.order-line{display:grid;grid-template-columns:1.6fr 1fr 90px 44px;gap:.6rem;align-items:end;background:var(--grey);border:1px solid var(--line);border-radius:12px;padding:.8rem}
+.order-line label{font-size:.8rem;margin-bottom:.2rem}
+.order-line .rm{width:44px;height:46px;border:1.5px solid #c9d3e0;border-radius:10px;background:#fff;color:#c0392b;font-size:1.3rem;cursor:pointer}
+.order-line .rm:hover{background:#fdecea}
+#lines-error{display:none}
+#order-form.lines-invalid #lines-error{display:block}
+.order-summary{margin-top:1.6rem;background:var(--sky);border-radius:12px;padding:1rem 1.2rem;font-size:.95rem;color:var(--navy)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:.8rem 1.1rem;border-radius:10px;box-shadow:var(--shadow);z-index:70;font-weight:600;font-size:.95rem;max-width:calc(100% - 2rem)}
+.toast a{color:#8fd0ff;margin-left:.6rem}
+.toast[hidden]{display:none}
+.wa-float{width:auto;min-width:58px;padding:0 14px;border-radius:999px;display:flex;gap:.5rem;align-items:center;text-decoration:none;font-weight:600;font-size:.95rem}
+.wa-label{white-space:nowrap}
+@media (max-width:640px){
+  .order-form{padding:1.3rem}
+  .order-line{grid-template-columns:1fr 1fr;}
+  .order-line .f-prod{grid-column:1/-1}
+  .order-line .rm{width:100%}
+  .wa-float{width:58px;padding:0;justify-content:center}
+  .wa-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+}

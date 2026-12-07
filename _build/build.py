@@ -12,7 +12,7 @@ from datetime import date
 LIVE = '--live' in sys.argv
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, '_dist') if LIVE else ROOT
-ASSET_V = '100'               # bump on every release (cache-busting)
+ASSET_V = '110'               # bump on every release (cache-busting)
 DOMAIN = 'https://kwazuluplastics.co.za'
 TODAY = date.today().isoformat()
 
@@ -123,6 +123,7 @@ FAQ = [
 
 NAV = [('index.html', 'Home'), ('about.html', 'About'), ('products.html', 'Products'),
        ('fabrication.html', 'Fabrication'), ('faq.html', 'FAQ'), ('contact.html', 'Contact')]
+ALL_ITEMS = [n for c in CATS for n, _ in c[4]] + ['Custom PVC fabrication']
 
 # ---------------------------------------------------------------- layout
 def e(s): return html.escape(s, quote=True)
@@ -147,7 +148,8 @@ def page(slug, title, desc, body, ld=None, hero_preload=False):
     url = DOMAIN + '/' + ('' if slug == 'index.html' else slug)
     robots = 'index,follow' if LIVE else 'noindex,nofollow'
     navlinks = ''.join(f'<li><a href="{h}"{" aria-current=\"page\"" if h == slug else ""}>{n}</a></li>' for h, n in NAV)
-    navlinks += f'<li><a class="btn" href="quote.html"{" aria-current=\"page\"" if slug == "quote.html" else ""}>Get a Quote</a></li>'
+    navlinks += f'<li><a href="quote.html"{" aria-current=\"page\"" if slug == "quote.html" else ""}>Quote</a></li>'
+    navlinks += f'<li><a class="btn" href="order.html"{" aria-current=\"page\"" if slug == "order.html" else ""}>Order now <span class="order-count" data-order-count hidden>0</span></a></li>'
     lds = [ld_business()] + (ld or [])
     ld_html = ''.join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in lds)
     csp = ("default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; "
@@ -202,7 +204,7 @@ def page(slug, title, desc, body, ld=None, hero_preload=False):
     <a class="brand" href="index.html" aria-label="KwaZulu Plastics home"><picture><source type="image/webp" srcset="assets/img/kzp-logo-white.webp"><img src="assets/img/kzp-logo-white.png" alt="KwaZulu Plastics" width="752" height="105" loading="lazy"></picture></a>
     <p>Family-run plastics supplier and fabricator in Durban since 2002. Pipes, fittings, valves, tanks and custom PVC work.</p>
    </div>
-   <div><h4>Pages</h4><ul>{''.join(f'<li><a href="{h}">{n}</a></li>' for h, n in NAV)}<li><a href="quote.html">Get a Quote</a></li></ul></div>
+   <div><h4>Pages</h4><ul>{''.join(f'<li><a href="{h}">{n}</a></li>' for h, n in NAV)}<li><a href="order.html">Order now</a></li><li><a href="quote.html">Get a Quote</a></li></ul></div>
    <div><h4>Products</h4><ul>{''.join(f'<li><a href="products.html#{c[0]}">{c[1]}</a></li>' for c in CATS)}<li><a href="fabrication.html">Custom PVC fabrication</a></li></ul></div>
    <div><h4>Contact</h4><ul>
     <li>{e(BIZ['street'])}<br>{e(BIZ['suburb'])}, Durban, {BIZ['code']}</li>
@@ -215,7 +217,8 @@ def page(slug, title, desc, body, ld=None, hero_preload=False):
   <div class="legal"><span>&copy; <span id="year">{date.today().year}</span> KwaZulu Plastics. All rights reserved.</span><span><a href="privacy.html">Privacy policy</a> · Website by <a href="https://talentlearnconsult.com" target="_blank" rel="noopener">Talent Learn Consult</a></span></div>
  </div>
 </footer>
-<a class="wa-float" href="{wa_link('Hi KwaZulu Plastics, I have an enquiry.')}" target="_blank" rel="noopener" aria-label="Chat with KwaZulu Plastics on WhatsApp">{I['wa']}</a>
+<a class="wa-float" href="{wa_link('Hi KwaZulu Plastics, I would like to place an order.')}" target="_blank" rel="noopener" aria-label="Order or chat with KwaZulu Plastics on WhatsApp">{I['wa']}<span class="wa-label">Order on WhatsApp</span></a>
+<div class="toast" role="status" aria-live="polite" hidden></div>
 <script src="assets/js/main.js?v={ASSET_V}" defer></script>
 </body>
 </html>
@@ -235,7 +238,7 @@ def crumbs_ld(name, slug):
 
 CTA = f'''<section><div class="wrap"><div class="cta reveal">
  <div><h2>Need pipes, fittings or a custom part?</h2><p>Send us your list and we'll come back to you with a price. WhatsApp is quickest.</p></div>
- <div class="btn-row"><a class="btn btn-wa" href="{wa_link('Hi KwaZulu Plastics, I would like a quote.')}" target="_blank" rel="noopener">{I['wa']} WhatsApp us</a><a class="btn btn-ghost" href="quote.html">Get a quote</a></div>
+ <div class="btn-row"><a class="btn btn-wa" href="{wa_link('Hi KwaZulu Plastics, I would like a quote.')}" target="_blank" rel="noopener">{I['wa']} WhatsApp us</a><a class="btn btn-ghost" href="order.html">Order form</a></div>
 </div></div></section>'''
 
 HERO_ART = '''<svg viewBox="0 0 520 420" role="img" aria-label="Illustration of PVC pipes and fittings">
@@ -287,7 +290,7 @@ def home():
   <p class="lead">A family-run supplier and fabricator in Umbilo, Durban. Locally made and imported products for building, civil, chemical, air-conditioning and agricultural work.</p>
   <ul class="hero-badges"><li>40+ years' experience</li><li>Local &amp; imported stock</li><li>Custom PVC fabrication</li></ul>
   <div class="btn-row">
-   <a class="btn btn-primary" href="quote.html">Get a quote {I['arrow']}</a>
+   <a class="btn btn-primary" href="order.html">Place an order {I['arrow']}</a>
    <a class="btn btn-ghost" href="products.html">See our products</a>
   </div>
  </div>
@@ -364,7 +367,7 @@ def products():
     nav = ''.join(f'<a href="#{c[0]}">{e(c[1])}</a>' for c in CATS) + '<a href="fabrication.html">Custom fabrication</a>'
     secs = ''
     for cid, name, icon, blurb, items in CATS:
-        cards = ''.join(f'''<div class="item"><h3>{e(n)}</h3><p>{e(d)}</p><a href="quote.html?item={e(n.replace(' ', '+').replace('&', '%26'))}">Ask for a price {I['arrow'].replace('<svg', '<svg width="16" height="16"')}</a></div>''' for n, d in items)
+        cards = ''.join(f'''<div class="item"><h3>{e(n)}</h3><p>{e(d)}</p><div class="item-actions"><button type="button" class="btn btn-primary btn-sm" data-add="{e(n)}">+ Add to order</button><a href="quote.html?item={e(n.replace(' ', '+').replace('&', '%26'))}">Ask for a price</a></div></div>''' for n, d in items)
         secs += f'''<div class="cat reveal" id="{cid}"><div class="cat-head"><div class="icon">{I[icon]}</div><div><h2>{e(name)}</h2><p>{e(blurb)}</p></div></div><div class="items">{cards}</div></div>'''
     ld = {"@context": "https://schema.org", "@type": "ItemList", "name": "KwaZulu Plastics product ranges",
           "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": c[1], "url": f"{DOMAIN}/products.html#{c[0]}"} for i, c in enumerate(CATS)]}
@@ -453,6 +456,50 @@ def contact():
         f"Contact KwaZulu Plastics, 81 Sphiwe Zuma Avenue, Umbilo, Durban. Call {BIZ['tel']}, WhatsApp {BIZ['wa_display']} or email {BIZ['email_sales']}.",
         body, [crumbs_ld('Contact', 'contact.html')])
 
+def order():
+    opts = ''.join(f'<option value="{e(n)}"></option>' for n in ALL_ITEMS)
+    body = page_hero('Order now', 'Order form', 'Build your order line by line, then send it to us on WhatsApp in one tap. We confirm stock, price and delivery before anything is final.') + f'''
+<section class="alt"><div class="wrap">
+ <form class="card order-form reveal" id="order-form" novalidate>
+  <h2>1. Your order</h2>
+  <p class="form-note">Choose a product from the list or type your own. Add sizes (e.g. 110mm, 15mm, 90° bend) so we quote the right item. You can also <a href="products.html">add items from our products page</a>.</p>
+  <datalist id="product-list">{opts}</datalist>
+  <div class="order-lines" id="order-lines" aria-live="polite"></div>
+  <p class="field-error" id="lines-error">Please add at least one product with a quantity.</p>
+  <div class="form-actions" style="margin-top:.8rem">
+   <button type="button" class="btn btn-outline" id="add-line">+ Add another item</button>
+   <button type="button" class="btn btn-link" id="clear-order">Clear order</button>
+  </div>
+
+  <h2 style="margin-top:2.2rem">2. Your details</h2>
+  <div class="form">
+   <div class="row">
+    <div><label for="o-name">Name <span class="req">*</span></label><input id="o-name" autocomplete="name" required><p class="field-error">Please enter your name.</p></div>
+    <div><label for="o-company">Company</label><input id="o-company" autocomplete="organization"></div>
+   </div>
+   <div class="row">
+    <div><label for="o-phone">Phone <span class="req">*</span></label><input id="o-phone" type="tel" autocomplete="tel" required><p class="field-error">Please enter a valid phone number.</p></div>
+    <div><label for="o-email">Email</label><input id="o-email" type="email" autocomplete="email"><p class="field-error">Please check your email address.</p></div>
+   </div>
+   <div class="row">
+    <div><label for="o-method">Collection or delivery</label><select id="o-method"><option>Collect from Umbilo</option><option>Delivery — please quote</option></select></div>
+    <div><label for="o-area">Delivery address / area</label><input id="o-area" autocomplete="street-address"></div>
+   </div>
+   <div><label for="o-notes">Notes</label><textarea id="o-notes" style="min-height:90px" placeholder="Anything else we should know, e.g. needed by Friday"></textarea></div>
+  </div>
+
+  <div class="order-summary" id="order-summary" hidden></div>
+  <div class="form-actions" style="margin-top:1.2rem">
+   <button type="button" class="btn btn-wa" id="send-wa">{I['wa']} Send order on WhatsApp</button>
+   <button type="button" class="btn btn-navy" id="send-email">{I['mail']} Send by email</button>
+  </div>
+  <p class="form-note" style="margin-top:1rem">Sending opens WhatsApp (or your email app) with your order filled in — you just press send. Prices and stock are confirmed by our sales team before your order is final. This website doesn't store your details; your order list is kept only in your own browser until you send or clear it. See our <a href="privacy.html">privacy policy</a>.</p>
+ </form>
+</div></section>'''
+    return page('order.html', 'Order Form | KwaZulu Plastics, Durban',
+        'Order PVC, HDPE and LDPE pipes and fittings, valves, rainwater goods, drainage and borehole products from KwaZulu Plastics, Durban. Build your order and send it on WhatsApp.',
+        body, [crumbs_ld('Order now', 'order.html')])
+
 def quote():
     opts = ''.join(f'<option>{e(c[1])}</option>' for c in CATS) + '<option>Custom PVC fabrication</option><option>Not sure — please advise</option>'
     body = page_hero('Get a Quote', 'Get a quote', 'Tell us what you need. Your message opens in WhatsApp or your email app, ready to send.') + f'''
@@ -494,7 +541,7 @@ def privacy():
 <section><div class="wrap prose">
  <p>KwaZulu Plastics respects your privacy and follows the Protection of Personal Information Act (POPIA).</p>
  <h2>What this website collects</h2>
- <p>This website does not store any personal information. It uses no tracking, analytics or advertising cookies. When you use the quote form, your details are placed into a WhatsApp message or email on your own device. Nothing is sent until you choose to send it.</p>
+ <p>This website does not store any personal information. It uses no tracking, analytics or advertising cookies. When you use the quote form, your details are placed into a WhatsApp message or email on your own device. Nothing is sent until you choose to send it. If you build an order, the list of products (not your personal details) is kept only in your own browser so it isn't lost while you browse; clearing the order or your browser data removes it.</p>
  <h2>How we use your information</h2>
  <p>When you contact us, we use your details only to answer your enquiry, prepare quotes, and supply and invoice your order. We do not sell or share your information with anyone for marketing.</p>
  <h2>Third-party services</h2>
@@ -513,7 +560,7 @@ def notfound():
 
 # ---------------------------------------------------------------- write
 PAGES = {'index.html': home, 'about.html': about, 'products.html': products, 'fabrication.html': fabrication,
-         'faq.html': faq, 'contact.html': contact, 'quote.html': quote, 'privacy.html': privacy, '404.html': notfound}
+         'faq.html': faq, 'contact.html': contact, 'quote.html': quote, 'order.html': order, 'privacy.html': privacy, '404.html': notfound}
 
 def main():
     import hashlib, base64, re
