@@ -452,3 +452,9 @@ table.spec{width:100%;border-collapse:collapse;font-size:.95rem}
   .size span{min-width:78px}
 }
 @media (prefers-reduced-motion:reduce){.stage img,.wa-float,.wa-float::after{animation:none}.pcard:hover .pcard-img img{transform:none}}
+@media (max-width:1180px) and (min-width:901px){
+  .nav-links a{padding:.5rem .55rem;font-size:.93rem}
+  .nav-links a.btn{white-space:nowrap;margin-left:.2rem}
+  .brand img{height:38px}
+}
+.nav-links a.btn{white-space:nowrap}

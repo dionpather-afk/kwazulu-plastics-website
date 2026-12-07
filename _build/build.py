@@ -14,7 +14,7 @@ from catalog import PRODUCTS, CATEGORIES, DELIVERY, FREE_DELIVERY_OVER, DEMO_PRI
 LIVE = '--live' in sys.argv
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, '_dist') if LIVE else ROOT
-ASSET_V = '200'               # bump on every release (cache-busting)
+ASSET_V = '201'               # bump on every release (cache-busting)
 DOMAIN = 'https://kwazuluplastics.co.za'
 TODAY = date.today().isoformat()
 
@@ -165,7 +165,7 @@ def page(slug, title, desc, body, ld=None, hero_preload=False, extra_js=''):
     lds = [ld_business()] + (ld or [])
     ld_html = ''.join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in lds)
     csp = ("default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; "
-           "frame-src https://maps.google.com https://www.google.com; connect-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'")
+           "frame-src https://maps.google.com https://www.google.com; connect-src 'self' data:; base-uri 'self'; form-action 'none'; object-src 'none'")
     return f'''<!DOCTYPE html>
 <html lang="en-ZA" data-mode="{'live' if LIVE else 'preview'}">
 <head>
