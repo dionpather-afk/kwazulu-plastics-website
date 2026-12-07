@@ -1,13 +1,13 @@
 """KwaZulu Plastics — shop catalogue.
 
 Product NAMES and RANGES come from the client's current website. SIZES and PRICES below are DEMO values for the preview
-only (DEMO_PRICES = True shows a "demo price" note everywhere). Replace them with KwaZulu Plastics' own price list before
+only (DEMO_PRICES = True shows an "indicative" price note everywhere). Replace them with KwaZulu Plastics' own price list before
 going live, then set DEMO_PRICES = False.
 
 price = Rands (incl. VAT unless the client says otherwise). None = "price on request" (ordered via quote / WhatsApp).
 render = how the 3D product picture is drawn (see assets/js/parts3d.js).
 """
-DEMO_PRICES = True
+DEMO_PRICES = True        # True = prices are indicative (from SA retail listings), not KwaZulu Plastics' own
 
 W, G, DG, B, BL, N, R, O, BR = 0xf2f4f7, 0x8e98a6, 0x4d5663, 0x23272e, 0x1689d8, 0x0b3d75, 0xd93b3b, 0xe8792b, 0x9a5a34
 
@@ -105,7 +105,7 @@ PRODUCTS = [
  # ---------------- Rainwater
  dict(slug='down-pipe', cat='rainwater', name='Down pipe', unit='per 3 m length',
       desc='Carries roof water from the gutter to the ground.',
-      render=('downpipe', {'color': W, 'r': 0.5, 'len': 5}, {'ry': -0.4, 'rx': 0.2}),
+      render=('pipe', {'color': W, 'r': 0.5, 'len': 4}, {'ry': -0.4, 'rx': 0.2}),
       variants=v(('75 mm', 149), ('100 mm', 219)), featured=True),
  dict(slug='rainwater-head', cat='rainwater', name='Rainwater head', unit='each',
       desc='Collects water at the top of a down pipe.',
@@ -196,3 +196,60 @@ for _p in PRODUCTS:
         ('Pressure class / standard', 'To be confirmed by KwaZulu Plastics'),
         ('Colour', 'As pictured — may vary'),
     ]
+
+
+# ---------------------------------------------------------------- indicative prices (researched 7 Dec 2026)
+# Anchor prices are real South African retail listings found online; other sizes are scaled from them (estimated).
+# Replace everything with KwaZulu Plastics' own price list. Sources per anchor in PRICE_SOURCES.
+INDICATIVE = {
+ 'pvc-pressure-pipe': {'20 mm': 69, '25 mm': 85, '32 mm': 105, '40 mm': 129, '50 mm': 149, '63 mm': 219, '75 mm': 289, '110 mm': 520},
+ 'pvc-elbow-90':      {'20 mm': 9, '25 mm': 12, '32 mm': 17, '40 mm': 24, '50 mm': 33, '110 mm': 66},
+ 'pvc-tee':           {'20 mm': 12, '25 mm': 16, '32 mm': 22, '40 mm': 31, '50 mm': 42, '110 mm': 95},
+ 'pvc-coupling':      {'20 mm': 6, '25 mm': 8, '32 mm': 11, '40 mm': 15, '50 mm': 19, '110 mm': 26},
+ 'pvc-ball-valve':    {'20 mm': 49, '25 mm': 56, '32 mm': 79, '40 mm': 115, '50 mm': 165},
+ 'bsp-male-adaptor':  {'20 mm × ½"': 9, '25 mm × ¾"': 12, '32 mm × 1"': 16, '40 mm × 1¼"': 24, '50 mm × 1½"': 32},
+ 'sv-pipe':           {'50 mm': 149, '110 mm': 492},
+ 'pvc-welding-rod':   {'3 mm round': 210, '4 mm round': 210},
+ 'hdpe-pipe':         {'20 mm': 815, '25 mm': 1009, '32 mm': 1590, '40 mm': 2350, '50 mm': 3350},
+ 'ldpe-pipe':         {'15 mm': 650, '20 mm': 837, '25 mm': 1090},
+ 'compression-coupling': {'20 mm': 35, '25 mm': 40, '32 mm': 55, '40 mm': 85, '50 mm': 125},
+ 'compression-saddle': {'50 × 20 mm': 65, '63 × 25 mm': 85, '110 × 25 mm': 145},
+ 'nylon-fitting':     {'15 mm': 8, '20 mm': 10, '25 mm': 14},
+ 'cascade-clamp':     {'12–22 mm': 12, '16–27 mm': 14, '20–32 mm': 16},
+ 'underground-pipe':  {'110 mm': 480, '160 mm': 990},
+ 'stormwater-pipe':   {'110 mm': 470, '160 mm': 960},
+ 'subsoil-drain':     {'110 mm': 45, '160 mm': 79},
+ 'cable-duct':        {'50 mm': 142, '75 mm': 229, '110 mm': 420, '160 mm': 890},
+ 'long-radius-cable-bend': {'50 mm': 45, '75 mm': 69, '110 mm': 129, '160 mm': 259},
+ 'down-pipe':         {'75 mm': 134, '100 mm': 199},
+ 'rainwater-head':    {'75 mm': 119, '100 mm': 159},
+ 'down-pipe-offset':  {'75 mm': 51, '100 mm': 79},
+ 'down-pipe-shoe':    {'75 mm': 45, '100 mm': 65},
+ 'spreader':          {'75 mm': 65, '100 mm': 85},
+ 'borehole-casing':   {'110 mm': 1160, '125 mm': 1390, '140 mm': 1690, '165 mm': 2290},
+ 'borehole-screen':   {'110 mm': 1390, '125 mm': 1650, '140 mm': 1990, '165 mm': 2690},
+ 'copper-pipe':       {'15 mm': 345, '22 mm': 610, '28 mm': 755},
+ 'copper-elbow':      {'15 mm': 18, '22 mm': 35, '28 mm': 65},
+}
+PRICE_SOURCES = [
+ ('SV pipe 110 mm × 6 m', 'R491.62', 'PriceCheck (Noag\'s Market)'),
+ ('PVC pipe 50 mm × 6 m', 'R149', 'Leroy Merlin SA'),
+ ('SV 90° bend 110 mm', 'R65.50', 'PriceCheck (abassa)'),
+ ('SV single socket 110 mm', 'R26', 'PriceCheck'),
+ ('PVC ball valve 25 mm', 'R56', 'Leroy Merlin SA'),
+ ('HDPE pipe 20 mm × 100 m / 50 mm × 100 m', 'R815 / R3 350', 'Mercury Build It'),
+ ('LDPE pipe 20 mm × 100 m', 'R837', 'Bob Shop'),
+ ('Compression coupling 25 mm', 'R40', 'Geewiz'),
+ ('Copper pipe 15 mm / 22 mm × 5.5 m', 'R345 / R610', 'Mercury Build It'),
+ ('Copper pipe 28 mm × 5.5 m', 'R755', 'Leroy Merlin SA'),
+ ('uPVC downpipe 3 m', 'R134', 'Leroy Merlin SA'),
+ ('PVC underground pipe 110 mm × 2 m', 'R179', 'Leroy Merlin SA (scaled to 6 m)'),
+ ('50 mm PVC conduit per length', 'R142', 'PriceCheck (Online Electrical)'),
+ ('Borehole casing', 'R200–R700 per metre', 'Kandua cost guide (scaled per 5.8 m)'),
+]
+for _p in PRODUCTS:
+    m = INDICATIVE.get(_p['slug'])
+    if not m: continue
+    for _v in _p['variants']:
+        if _v['label'] in m: _v['price'] = m[_v['label']]
+    _p['specs'] = [x for x in _p['specs'] if x[0] != 'Price basis'] + [('Price basis', 'Indicative South African market price (Dec 2026). KwaZulu Plastics confirms the final price.')]

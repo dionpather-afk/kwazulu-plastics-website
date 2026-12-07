@@ -1,0 +1,68 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#fff}canvas{display:block}</style></head>
+<body><script type="module">
+import { THREE, buildPart } from '../../assets/js/parts3d.js';
+import { RoomEnvironment } from '../../assets/js/vendor/RoomEnvironment.js';
+const W = 1600, H = 1200;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+const env = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.02).texture;
+
+function backdrop() {               // seamless studio sweep: soft radial light falling off to cool grey
+  const c = document.createElement('canvas'); c.width = 64; c.height = 512; const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#dfe7f0'); gr.addColorStop(.55, '#f7f9fc'); gr.addColorStop(1, '#eef2f7');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 512); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function compose(type, opts) {
+  const probe = buildPart(type, opts); const pb = new THREE.Box3().setFromObject(probe).getSize(new THREE.Vector3());
+  const group = new THREE.Group();
+  const long = pb.x > pb.y * 3 && pb.x > pb.z * 3;
+  const single = ['tank', 'fabrication', 'spreader'].includes(type);
+  const coil = type === 'coil';
+  const items = single ? [[1, 0, 0, 0, 0]] :
+    long ? [[1, 0, 0, 0.0, 0], [0.86, 0, -pb.y * 0.15, -pb.y * 1.25, 0.03], [0.74, 0, pb.y * 0.6, pb.y * 1.05, -0.02]] :
+    coil ? [[1, -pb.x * 0.32, 0, 0, 0], [0.8, pb.x * 0.48, 0, pb.z * 0.25, 0.4]] :
+           [[1, 0, 0, 0, 0], [0.78, pb.x * 0.95, 0, pb.z * 0.35, 0.9], [0.6, -pb.x * 0.85, 0, pb.z * 0.45, -0.7]];
+  items.forEach(([s, x, y, z, ry]) => {
+    const p = buildPart(type, opts); p.scale.setScalar(s);
+    p.rotation.y = ry; group.add(p);
+    const b = new THREE.Box3().setFromObject(p);
+    p.position.set(x, -b.min.y + (long ? y : 0), z);
+  });
+  if (long) { // stack: drop the 3rd pipe on top of the first two
+    const [a, b, c] = group.children; const ra = new THREE.Box3().setFromObject(a).getSize(new THREE.Vector3()).y;
+    c.position.y += ra * 0.62;
+  }
+  group.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  return group;
+}
+window.shoot = (type, opts, view) => {
+  const v = view || {};
+  const scene = new THREE.Scene(); scene.environment = env; scene.environmentIntensity = 0.55; scene.background = new THREE.Color(0xf2f5f9);
+  const key = new THREE.DirectionalLight(0xffffff, 3.2); key.position.set(-5, 14, 7); key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0003;
+  Object.assign(key.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 0.5, far: 60 }); scene.add(key);
+  const fill = new THREE.DirectionalLight(0xdfeeff, 0.8); fill.position.set(8, 4, 6); scene.add(fill);
+  const rim = new THREE.DirectionalLight(0xffffff, 1.2); rim.position.set(2, 6, -10); scene.add(rim);
+  const g = compose(type, opts || {});
+  g.rotation.y = (v.ry ?? -0.6) * 0.8;
+  scene.add(g);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: 0xf2f5f9, roughness: 1 }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  // reflection-ish contact: subtle darker ellipse under group
+  const box = new THREE.Box3().setFromObject(g), c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
+  scene.fog = new THREE.Fog(0xf2f5f9, 60, 160); scene.add(new THREE.HemisphereLight(0xffffff, 0xb8c4d2, 0.35));
+  const cam = new THREE.PerspectiveCamera(26, W / H, 0.1, 400);
+  const fitH = sz.y / 2 / Math.tan(THREE.MathUtils.degToRad(13)), fitW = Math.max(sz.x, sz.z) / 2 / Math.tan(THREE.MathUtils.degToRad(13)) / (W / H);
+  const dist = Math.max(fitH, fitW) * 1.35 * (v.zoom ?? 1) + Math.max(sz.x, sz.z) * 0.5;
+  const elev = 0.42;
+  cam.position.set(c.x + dist * 0.12, c.y + dist * elev, c.z + dist);
+  cam.lookAt(c.x, c.y - sz.y * 0.05, c.z);
+  renderer.render(scene, cam);
+  return renderer.domElement.toDataURL('image/jpeg', 0.92);
+};
+window.ready = true;
+</script></body></html>

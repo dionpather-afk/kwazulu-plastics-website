@@ -14,7 +14,7 @@ from catalog import PRODUCTS, CATEGORIES, DELIVERY, FREE_DELIVERY_OVER, DEMO_PRI
 LIVE = '--live' in sys.argv
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, '_dist') if LIVE else ROOT
-ASSET_V = '201'               # bump on every release (cache-busting)
+ASSET_V = '210'               # bump on every release (cache-busting)
 DOMAIN = 'https://kwazuluplastics.co.za'
 TODAY = date.today().isoformat()
 
@@ -231,7 +231,7 @@ def page(slug, title, desc, body, ld=None, hero_preload=False, extra_js=''):
  </div>
 </footer>
 <a class="wa-float" href="{wa_link('Hi KwaZulu Plastics, I would like to place an order.')}" target="_blank" rel="noopener" aria-label="Order or chat with KwaZulu Plastics on WhatsApp">{I['wa']}<span class="wa-label">Order on WhatsApp</span></a>
-{'<div class="demo-ribbon" role="note">Website preview by TLC — demo prices &amp; part numbers</div>' if not LIVE and (DEMO_PRICES or PLACEHOLDER_SKUS) else ''}
+{'<div class="demo-ribbon" role="note">Website preview by TLC: indicative prices &amp; placeholder part numbers</div>' if not LIVE and (DEMO_PRICES or PLACEHOLDER_SKUS) else ''}
 <div class="toast" role="status" aria-live="polite" hidden></div>
 <div class="drawer-bg" data-cart-close hidden></div>
 <aside class="drawer" id="cart" aria-label="Your cart" aria-hidden="true">

@@ -458,3 +458,10 @@ table.spec{width:100%;border-collapse:collapse;font-size:.95rem}
   .brand img{height:38px}
 }
 .nav-links a.btn{white-space:nowrap}
+/* v2.1: studio photos are opaque — match their backdrop */
+.pcard-img{background:#f2f5f9}
+.pcard-img img{object-fit:cover}
+.pcard:hover .pcard-img img{transform:scale(1.06)}
+.stage{background:#f2f5f9}
+.stage img{object-fit:cover;animation:none}
+.cline img,.sline img{object-fit:cover;background:#f2f5f9}

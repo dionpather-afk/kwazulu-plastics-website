@@ -10,7 +10,7 @@ def from_price(p):
 def img(p):
     return f"assets/img/p/{p['slug']}.webp"
 
-DEMO_NOTE = ('<span class="demo-tag" title="Demo price for the preview. Real prices come from KwaZulu Plastics.">demo price</span>'
+DEMO_NOTE = ('<span class="demo-tag" title="Indicative price from South African retail listings (Dec 2026). KwaZulu Plastics confirms the final price.">indicative</span>'
              if DEMO_PRICES else '')
 CAT_NAME = {c[0]: c[1] for c in CATEGORIES}
 
@@ -127,7 +127,7 @@ def checkout():
         f'<label class="ship-opt"><input type="radio" name="ship" value="{d["id"]}"{" checked" if i == 0 else ""}>'
         f'<span><b>{e(d["name"])}</b><small>{e(d["note"])}</small></span><em>{fee_label(d)}</em></label>'
         for i, d in enumerate(DELIVERY))
-    demo = 'Prices shown are demo prices for this preview. ' if DEMO_PRICES else ''
+    demo = 'Prices are indicative South African market prices for this preview; KwaZulu Plastics confirms final prices. ' if DEMO_PRICES else ''
     body = page_hero('Checkout', 'Checkout', 'Three quick steps. Our sales team confirms stock before anything is dispatched.') + f'''
 <section class="alt"><div class="wrap">
  <form class="co" data-checkout novalidate>

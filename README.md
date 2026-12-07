@@ -27,6 +27,31 @@ This GitHub repository is the single source of truth for the site.
   payment notification (ITN), emails the order to sales@, and gives staff an orders/delivery admin. Reuses TLC's Billionaire shop engine
   (`dionpather-afk/chris-store`: `app/lib/payfast.php`, orders, admin).
 
+## Indicative prices (researched 7 Dec 2026)
+The preview shows **indicative** South African market prices, not KwaZulu Plastics' own. Anchor prices below are real online listings;
+other sizes are scaled from them (estimated). Every product page says the final price is confirmed by KwaZulu Plastics.
+
+| Item | Listed price | Source |
+|---|---|---|
+| SV pipe 110 mm × 6 m | R491.62 | PriceCheck (Noag's Market) |
+| PVC pipe 50 mm × 6 m | R149 | Leroy Merlin SA |
+| SV 90° bend 110 mm | R65.50 | PriceCheck (abassa) |
+| SV single socket 110 mm | R26 | PriceCheck |
+| PVC ball valve 25 mm | R56 | Leroy Merlin SA |
+| HDPE pipe 20 mm × 100 m / 50 mm × 100 m | R815 / R3 350 | Mercury Build It |
+| LDPE pipe 20 mm × 100 m | R837 | Bob Shop |
+| Compression coupling 25 mm | R40 | Geewiz |
+| Copper pipe 15 mm / 22 mm × 5.5 m | R345 / R610 | Mercury Build It |
+| Copper pipe 28 mm × 5.5 m | R755 | Leroy Merlin SA |
+| uPVC downpipe 3 m | R134 | Leroy Merlin SA |
+| PVC underground pipe 110 mm × 2 m | R179 | Leroy Merlin SA (scaled to 6 m) |
+| 50 mm PVC conduit per length | R142 | PriceCheck (Online Electrical) |
+| Borehole casing | R200–R700 per metre | Kandua cost guide (scaled per 5.8 m) |
+
+## Pictures
+Product pictures are 3D "studio" catalogue shots (several sizes per product) drawn in code: `python3 _build/render_studio.py`
+(needs Playwright). Old site photos were 167×100 px, too small to use. Swap in real photos later by replacing `assets/img/p/<slug>.webp`.
+
 ## Data to replace before going live
 `_build/catalog.py` holds the catalogue. `DEMO_PRICES = True` and `PLACEHOLDER_SKUS = True` show "demo price" / "placeholder" tags.
 Swap in the client's price list, part numbers and specs, set both to `False`, run `python3 _build/render_products.py` if products change,
@@ -95,4 +120,5 @@ On the live server: keep a zip backup of the current live files before every dep
 |---|---|---|
 | v1.0-preview | 7 Dec 2026 | First mock-up on GitHub Pages |
 | v1.1-preview | 7 Dec 2026 | WhatsApp order form |
+| v2.1-preview | 7 Dec 2026 | Indicative SA market prices (researched), studio-style 3D catalogue pictures |
 | v2.0-preview | 7 Dec 2026 | Full online shop: catalogue with sizes, part numbers & specs, cart, checkout (PayFast simulated), delivery options, order confirmation, 3D hero + 3D product pictures and live 3D viewer |

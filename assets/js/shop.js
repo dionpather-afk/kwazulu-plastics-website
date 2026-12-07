@@ -70,7 +70,7 @@
     var st = subtotal();
     foot.innerHTML = '<div class="sum-row"><span>Subtotal</span><b>' + money(st) + '</b></div>' +
       (DATA.freeOver ? '<p class="fine">' + (st >= DATA.freeOver ? '✓ Free Durban delivery unlocked' : 'Spend ' + money(DATA.freeOver - st) + ' more for free Durban delivery') + '</p>' : '') +
-      (DATA.demo ? '<p class="fine">Demo prices for the preview.</p>' : '') +
+      (DATA.demo ? '<p class="fine">Indicative prices. We confirm your final price.</p>' : '') +
       '<a class="btn btn-primary btn-block btn-lg" href="checkout.html">Checkout</a>' +
       '<a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="' + waOrderLink() + '">Send this cart on WhatsApp</a>';
   }
