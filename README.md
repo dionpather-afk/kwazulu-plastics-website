@@ -80,7 +80,7 @@ Product descriptions are short plain explanations of each product type — no si
 | WhatsApp number for the site | Using Jay's 083 660 0466 — confirm it's on WhatsApp and he wants enquiries there |
 | `sales@kwazuluplastics.co.za` mailbox | Confirm it exists (old site linked a misspelt address) |
 | Business hours | Not shown — ask client |
-| Twitter/X | Left off (account not checked); Facebook link kept — confirm it's still active |
+| Social media | Facebook link removed 7 Dec 2026: the old page shows "This content isn't available". Add their current Facebook/Instagram once they confirm them |
 | Fax numbers | Only 086 236 2676 shown; old site also listed 031 306 8770 — confirm which are still used |
 | Product photos / gallery | Old photos are tiny (167×100 px). 3D pictures used for now; real photos can be added later |
 | **Price list, part numbers, specs** | Their website has none (checked 7 Dec 2026). Ask for a stock/price export (Excel) |

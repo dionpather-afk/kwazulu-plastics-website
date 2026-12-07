@@ -154,7 +154,7 @@ def ld_business():
       "image": DOMAIN + '/assets/img/og-image.png', "logo": DOMAIN + '/assets/img/kzp-logo-navy.png',
       "address": {"@type": "PostalAddress", "streetAddress": BIZ['street'], "addressLocality": BIZ['suburb'] + ', ' + BIZ['city'],
                   "addressRegion": "KwaZulu-Natal", "postalCode": BIZ['code'], "addressCountry": "ZA"},
-      "areaServed": "KwaZulu-Natal", "sameAs": [BIZ['facebook']],
+      "areaServed": "KwaZulu-Natal",
     }
 
 def page(slug, title, desc, body, ld=None, hero_preload=False, extra_js=''):
@@ -224,7 +224,6 @@ def page(slug, title, desc, body, ld=None, hero_preload=False, extra_js=''):
     <li><a href="tel:{BIZ['tel_link']}">Tel {BIZ['tel']}</a></li>
     <li><a href="{wa_link('Hi KwaZulu Plastics, I have an enquiry.')}" target="_blank" rel="noopener">WhatsApp {BIZ['wa_display']}</a></li>
     <li><a href="mailto:{BIZ['email_sales']}">{BIZ['email_sales']}</a></li>
-    <li><a href="{BIZ['facebook']}" target="_blank" rel="noopener">Facebook</a></li>
    </ul></div>
   </div>
   <div class="legal"><span>&copy; <span id="year">{date.today().year}</span> KwaZulu Plastics. All rights reserved.</span><span><a href="terms.html">Terms of sale</a> · <a href="delivery-returns.html">Delivery &amp; returns</a> · <a href="privacy.html">Privacy</a> · Website by <a href="https://talentlearnconsult.com" target="_blank" rel="noopener">Talent Learn Consult</a></span></div>
@@ -463,7 +462,6 @@ def contact():
    <li><span class="ic">{I['mail']}</span><div><b>Email</b>Sales: <a href="mailto:{BIZ['email_sales']}">{BIZ['email_sales']}</a><br>Accounts: <a href="mailto:{BIZ['email_accounts']}">{BIZ['email_accounts']}</a><br>General: <a href="mailto:{BIZ['email_info']}">{BIZ['email_info']}</a></div></li>
    <li><span class="ic">{I['pin']}</span><div><b>Address</b>{e(BIZ['street'])}<br>{e(BIZ['suburb'])}, Durban, {BIZ['code']}<br><a href="{MAP_LINK}" target="_blank" rel="noopener">Get directions</a></div></li>
    <li><span class="ic">{I['fax']}</span><div><b>Fax</b>{BIZ['fax']}</div></li>
-   <li><span class="ic">{I['fb']}</span><div><b>Facebook</b><a href="{BIZ['facebook']}" target="_blank" rel="noopener">KwaZulu Plastics on Facebook</a></div></li>
   </ul>
  </div>
  <div class="map reveal"><iframe src="{MAP_SRC}" title="Map showing KwaZulu Plastics, 81 Sphiwe Zuma Avenue, Umbilo, Durban" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
